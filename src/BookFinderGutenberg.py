@@ -14,9 +14,7 @@ from .model.Book import Book
 class BookFinderGutenberg(BookFinder):
 
     def __init__(self, db, language='fr'):
-        super().__init__(db, 'Gutenberg_direct', language='fr')
-        if not self.db.isBookListDownloaded():
-            self.downloadBookList()
+        super().__init__(db, 'Gutenberg_direct', language=language)
 
     def downloadBookList(self) -> None:
         # not good :

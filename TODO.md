@@ -54,15 +54,17 @@
 
 ## Quick wins (bugs & perfs)
 
-- [ ] Corriger l'incrémentation de `lineNumber` dans `src/BookReader.py` (le marque-page n'avance pas dans la boucle `while`)
-- [ ] Corriger `hasGutenbergIntro()` et `skipGutenbergIntro()` dans `src/BookReader.py` (condition inversée + support de `*** START OF THE PROJECT GUTENBERG` et des livres Gallica)
-- [ ] Retirer `pip install` et `python -m build` de `start.sh` (les garder uniquement dans `install.sh` pour éviter lenteurs/échecs hors-ligne au boot)
-- [ ] Ajouter `WorkingDirectory` et `Restart=always` dans `afg.service`
-- [ ] Empêcher la double lecture simultanée sur le bouton B dans `read-8BitDo-usb-input.sh` (appeler `stop_reader` ou vérifier `pgrep` avant `--start`)
-- [ ] Utiliser `$LANGUAGE` au lieu de `fr` en dur dans `button_B` et remplacer la récursion infinie de `parse_8BitDo_USB_data` par une boucle `while true`
-- [ ] Passer en lazy imports dans `main.py` pour éviter 1-3s de latence à chaque appui bouton sur Raspberry Pi
-- [ ] Activer `PRAGMA journal_mode=WAL` et un `timeout` sur SQLite dans `src/DB.py` pour éviter les erreurs `database is locked`
-- [ ] Corriger `src/BookFinderGallica.py` : caster `startIndex`, `itemsPerPage`, `totalResults` en `int` et remplacer `777` par `0o777` dans `os.makedirs`
+- [x] Corriger l'incrémentation de `lineNumber` dans `src/BookReader.py` (le marque-page n'avance pas dans la boucle `while`)
+- [x] Corriger `hasGutenbergIntro()` et `skipGutenbergIntro()` dans `src/BookReader.py` (condition inversée + support de `*** START OF THE PROJECT GUTENBERG` et des livres Gallica)
+- [x] Retirer `pip install` et `python -m build` de `start.sh` (les garder uniquement dans `install.sh` pour éviter lenteurs/échecs hors-ligne au boot)
+- [x] Ajouter `WorkingDirectory` et `Restart=always` dans `afg.service`
+- [x] Empêcher la double lecture simultanée sur le bouton B dans `read-8BitDo-usb-input.sh` (appeler `stop_reader` ou vérifier `pgrep` avant `--start`)
+- [x] Utiliser `$LANGUAGE` au lieu de `fr` en dur dans `button_B` et remplacer la récursion infinie de `parse_8BitDo_USB_data` par une boucle `while true`
+- [x] Passer en lazy imports dans `main.py` pour éviter 1-3s de latence à chaque appui bouton sur Raspberry Pi
+- [x] Activer `PRAGMA journal_mode=WAL` et un `timeout` sur SQLite dans `src/DB.py` pour éviter les erreurs `database is locked`
+- [x] Corriger `src/BookFinderGallica.py` : caster `startIndex`, `itemsPerPage`, `totalResults` en `int` et remplacer `777` par `0o777` dans `os.makedirs`
+- [x] Supprimer le double appel à `downloadBookList()` dans `src/BookFinderGutenberg.py`
+- [x] Migrer le packaging de `pip`/`setup.py` vers `uv` (`pyproject.toml` + `uv.lock`)
 
 ## Améliorations UX
 

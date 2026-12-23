@@ -4,7 +4,10 @@ After=multi-user.target
 
 [Service]
 Type=idle
+WorkingDirectory=/home/pi/audiobook-for-grandma
 ExecStart=/home/pi/audiobook-for-grandma/start.sh
+Restart=always
+RestartSec=5
 
 [Install]
 WantedBy=multi-user.target

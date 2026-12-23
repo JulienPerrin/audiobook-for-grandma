@@ -44,10 +44,11 @@ class BookFinderGallica(BookFinder):
             if result.status_code == 200:
                 feed = ET.fromstring(result.content)
 
-                pageSuivante = feed.find('./{http://www.w3.org/2005/Atom}link[@rel="next"]').attrib["href"]
-                totalResults = feed.findtext('./{http://a9.com/-/spec/opensearch/1.1/}totalResults')
-                itemsPerPage = feed.findtext('./{http://a9.com/-/spec/opensearch/1.1/}itemsPerPage')
-                startIndex = feed.findtext('./{http://a9.com/-/spec/opensearch/1.1/}startIndex')
+                next_link = feed.find('./{http://www.w3.org/2005/Atom}link[@rel="next"]')
+                pageSuivante = next_link.attrib["href"] if next_link is not None else None
+                totalResults = int(feed.findtext('./{http://a9.com/-/spec/opensearch/1.1/}totalResults') or 0)
+                itemsPerPage = int(feed.findtext('./{http://a9.com/-/spec/opensearch/1.1/}itemsPerPage') or 0)
+                startIndex = int(feed.findtext('./{http://a9.com/-/spec/opensearch/1.1/}startIndex') or 0)
                 
                 for entry in feed.findall('./{http://www.w3.org/2005/Atom}entry'):
                     if entry.findtext('./{http://www.w3.org/2005/Atom}id') == None:
@@ -66,7 +67,7 @@ class BookFinderGallica(BookFinder):
                         encoding='utf-8',
                         href=href,
                     ))
-                if startIndex + itemsPerPage <= totalResults:
+                if pageSuivante and startIndex + itemsPerPage <= totalResults:
                     result = requests.get(pageSuivante, {})
                 else:
                     break
@@ -78,11 +79,9 @@ class BookFinderGallica(BookFinder):
         # download epub
         r = requests.get(book.href)
         gallicaDir = join('out', 'gallica')
-        if not os.path.exists(gallicaDir):
-            os.makedirs(gallicaDir, 777)
-        destdir=join(gallicaDir, book.identifier)
-        if not os.path.exists(destdir):
-            os.makedirs(destdir, 777)
+        os.makedirs(gallicaDir, mode=0o777, exist_ok=True)
+        destdir = join(gallicaDir, book.identifier)
+        os.makedirs(destdir, mode=0o777, exist_ok=True)
         
         filename = os.path.join(destdir, '{}.epub'.format(book.identifier))
         if not os.path.exists(filename):

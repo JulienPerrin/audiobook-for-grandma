@@ -1,7 +1,7 @@
 from os.path import join
 
 import pyttsx3
-from chardet.universaldetector import UniversalDetector
+from chardet import UniversalDetector
 from pyttsx3 import engine
 from pyttsx3.engine import Engine
 
@@ -69,7 +69,7 @@ class BookReader():
                 lineNumber = max(0, lineNumber-4)
             # read the book
             while self.db.isContinueReading() and not self.db.isSkipped(self.book.identifier) and not self.db.isFinished(self.book.identifier):
-                self.readBookLine(lineNumber, bookFile.readline())
+                lineNumber = self.readBookLine(lineNumber, bookFile.readline())
                 self.engine.setProperty('volume', self.db.getVolume())
                 self.engine.setProperty('rate', self.db.getRate())
             # read the last sentence if it does not end with a point
@@ -91,14 +91,15 @@ class BookReader():
         self.read()
         return lineNumber
 
-    def readBookLine(self, lineNumber, fullLine):
+    def readBookLine(self, lineNumber, fullLine) -> int:
         if not fullLine:
             self.db.markFinished()
+            return lineNumber
         line = fullLine.strip() + ' '
         lineNumber += 1
         # print("line {}: {}".format(lineNumber, line))
         if not line.strip():
-            return
+            return lineNumber
         sentenceChunks = line.split('.')
         sentenceNumber = -1
         for sentenceChunk in sentenceChunks:
@@ -126,6 +127,7 @@ class BookReader():
                 # the end of the sentence is on the next line
                 self.textToRead = '{} '.format(textStripped)
                 # print("beginned sentence: {}".format(self.textToRead))
+        return lineNumber
 
     def detectFileEncoding(self) -> None:
         if not hasattr(self.book, 'encoding') or self.book.encoding is None:
@@ -147,14 +149,22 @@ class BookReader():
         with open(self.book.pathOfFileToRead, encoding=self.book.encoding) as bookFileWithLinesToCount:
             return sum([1 for _ in bookFileWithLinesToCount])
 
+    def _isGutenbergStartLine(self, line: str) -> bool:
+        return (
+            line.startswith('*** START OF THIS PROJECT GUTENBERG')
+            or line.startswith('*** START OF THE PROJECT GUTENBERG')
+        )
+
     def hasGutenbergIntro(self):
         hasGutenbergIntro = False
         with open(self.book.pathOfFileToRead, encoding=self.book.encoding) as bookFile:
             uselessLineIndex = 0
             while uselessLineIndex < 500:
                 uselessLine = bookFile.readline()
+                if not uselessLine:
+                    break
                 uselessLineIndex += 1
-                if uselessLine and not uselessLine.startswith('*** START OF THIS PROJECT GUTENBERG'):
+                if self._isGutenbergStartLine(uselessLine):
                     hasGutenbergIntro = True
                     break
         print("This book has the Gutenberg intro:", hasGutenbergIntro)
@@ -163,10 +173,11 @@ class BookReader():
     def skipGutenbergIntro(self, bookFile) -> int:
         print("Skipping Gutenberg intro")
         lineNumber = 0
-        while 1:
+        while True:
             uselessLine = bookFile.readline()
-            if uselessLine and not uselessLine.startswith('*** START OF THIS PROJECT GUTENBERG'):
-                lineNumber += 1
-            else:
+            if not uselessLine:
+                break
+            lineNumber += 1
+            if self._isGutenbergStartLine(uselessLine):
                 break
         return lineNumber
