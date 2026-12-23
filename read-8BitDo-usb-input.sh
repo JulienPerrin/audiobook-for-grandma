@@ -17,8 +17,12 @@ button_A ()  {
 }
 
 button_B ()  {
+    if pgrep -f "audiobook-for-grandma --start" >/dev/null 2>&1; then
+        echo "Reader already running, ignoring duplicate B press"
+        return
+    fi
     echo "B: audiobook-for-grandma --start --language $LANGUAGE --rate $RATE --volume $VOLUME --voice $VOICE >> log/start.log &"
-    audiobook-for-grandma --start --language fr --rate "$RATE" --volume "$VOLUME" --voice "$VOICE" >> log/start.log &
+    audiobook-for-grandma --start --language "$LANGUAGE" --rate "$RATE" --volume "$VOLUME" --voice "$VOICE" >> log/start.log &
     echo "starting"
 }
 
@@ -89,16 +93,15 @@ button_unknow () {
 }
 
 parse_8BitDo_USB_data () {
-    if [ -e "$USB_8BITDO_FILE" ]; then
-        echo "$USB_8BITDO_FILE exists."
-        (jstest --event "$USB_8BITDO_FILE" || true) | while read -r usb_data; do
-            read_usb_data "$usb_data"
-        done
-    #else
-        #echo "The file $USB_8BITDO_FILE does not exists (device not connected). "
-    fi
-    sleep 1
-    parse_8BitDo_USB_data
+    while true; do
+        if [ -e "$USB_8BITDO_FILE" ]; then
+            echo "$USB_8BITDO_FILE exists."
+            (jstest --event "$USB_8BITDO_FILE" || true) | while read -r usb_data; do
+                read_usb_data "$usb_data"
+            done
+        fi
+        sleep 1
+    done
 }
 
 read_usb_data () {

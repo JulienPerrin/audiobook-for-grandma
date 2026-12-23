@@ -17,12 +17,20 @@ class DB():
 
     def __init__(self):
         try:
-            self.connexion = sqlite3.connect('afg.db')
+            self.connexion = sqlite3.connect('afg.db', timeout=10)
             self.cursor = self.connexion.cursor()
+            self.cursor.execute("PRAGMA busy_timeout=10000;").fetchall()
+            mode = self.cursor.execute("PRAGMA journal_mode;").fetchall()[0][0]
+            if mode.lower() != "wal":
+                self.cursor.execute("PRAGMA journal_mode=WAL;").fetchall()
 
-            with open(self.createFilePath) as createFile:
-                self.cursor.executescript(createFile.read())
-            self.connexion.commit()
+            existing = self.cursor.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='BOOK'"
+            ).fetchall()
+            if not existing:
+                with open(self.createFilePath) as createFile:
+                    self.cursor.executescript(createFile.read())
+                self.connexion.commit()
         except sqlite3.Error as error:
             print("Error while connecting to sqlite", error)
 
@@ -154,7 +162,7 @@ class DB():
         if not identifier or identifier is None:
             raise ValueError('identifier is not defined:', identifier)
         self.cursor.execute("DELETE FROM CONTINUE_READING")
-        data_tuple = (continueReading, datetime.now(), identifier)
+        data_tuple = (continueReading, datetime.now().isoformat(), identifier)
         self.cursor.execute(
             "INSERT INTO CONTINUE_READING VALUES (?, ?, ?)", data_tuple)
         self.connexion.commit()

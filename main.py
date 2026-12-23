@@ -7,9 +7,6 @@ import sys
 
 from src import project_root
 from src.DB import DB
-from src.Library import Library
-from src.BookFinderGallica import BookFinderGallica
-from src.BookFinderGutenberg import BookFinderGutenberg
 from src.model.Book import Book
 
 VOLUME_CHANGE: float = 0.05
@@ -58,6 +55,7 @@ def start(config_file, parsed_args):
     print("voice: ", parsed_args.voice)
     if parsed_args.language is None:
         raise ValueError("Language is mandatory with value error")
+    from src.Library import Library
     library = Library(configFile=config_file, language=parsed_args.language,
                       defaultRate=parsed_args.rate, defaultVolume=parsed_args.volume, voice=parsed_args.voice)
     library.run()
@@ -79,6 +77,9 @@ def offline(config_file, parsed_args):
     print("language:", parsed_args.language)
     if parsed_args.language is None:
         raise ValueError("Language is mandatory with value error")
+    from src.BookFinderGallica import BookFinderGallica
+    from src.BookFinderGutenberg import BookFinderGutenberg
+    from src.Library import Library
     library = Library(configFile=config_file,
                       language=parsed_args.language, defaultRate=115, defaultVolume=0.5, voice='en1')
     library.downloadBooksForAppToWorkOffline(BookFinderGutenberg(library.db))
