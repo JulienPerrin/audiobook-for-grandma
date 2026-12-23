@@ -1,26 +1,23 @@
 #!/bin/bash
+set -e
 
 sudo apt update
-
-sudo apt install python3 python3-venv -y
-sudo apt install espeak espeak-ng alsa-utils ffmpeg libespeak1 joystick -y
-
-sudo apt install python3 python3-venv -y
+sudo apt install -y python3 espeak espeak-ng alsa-utils ffmpeg libespeak1 joystick curl
 
 # install the voice that you like
 # add MBrola voice to espeak
-sudo apt install mbrola mbrola-fr1 mbrola-fr4 -y
+sudo apt install -y mbrola mbrola-fr1 mbrola-fr4
 
-# install python dependancies
-python3 -m venv venv
-# shellcheck source=/dev/null
-source venv/bin/activate
+# install uv if not already installed
+if ! command -v uv >/dev/null 2>&1; then
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH="$HOME/.local/bin:$PATH"
+fi
 
-pip install -r requirements.txt
-python -m build
-pip install dist/audiobook_for_grandma-0.21.tar.gz
+# install python dependencies & package in .venv
+uv sync --no-dev
 
-#launch audiobook-for-grandma at startup
+# launch audiobook-for-grandma at startup
 sudo cp afg.service /lib/systemd/system/afg.service
 sudo chmod 644 /lib/systemd/system/afg.service
 sudo systemctl daemon-reload

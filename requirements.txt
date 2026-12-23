@@ -1,9 +1,0 @@
-PyYAML
-pytest
-internetarchive
-pyttsx3
-chardet
-EbookLib
-bs4
-setuptools
-build

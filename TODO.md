@@ -51,3 +51,31 @@
     - default rate of speech
     - default voice
     - default language
+
+## Quick wins (bugs & perfs)
+
+- [ ] Corriger l'incrémentation de `lineNumber` dans `src/BookReader.py` (le marque-page n'avance pas dans la boucle `while`)
+- [ ] Corriger `hasGutenbergIntro()` et `skipGutenbergIntro()` dans `src/BookReader.py` (condition inversée + support de `*** START OF THE PROJECT GUTENBERG` et des livres Gallica)
+- [ ] Retirer `pip install` et `python -m build` de `start.sh` (les garder uniquement dans `install.sh` pour éviter lenteurs/échecs hors-ligne au boot)
+- [ ] Ajouter `WorkingDirectory` et `Restart=always` dans `afg.service`
+- [ ] Empêcher la double lecture simultanée sur le bouton B dans `read-8BitDo-usb-input.sh` (appeler `stop_reader` ou vérifier `pgrep` avant `--start`)
+- [ ] Utiliser `$LANGUAGE` au lieu de `fr` en dur dans `button_B` et remplacer la récursion infinie de `parse_8BitDo_USB_data` par une boucle `while true`
+- [ ] Passer en lazy imports dans `main.py` pour éviter 1-3s de latence à chaque appui bouton sur Raspberry Pi
+- [ ] Activer `PRAGMA journal_mode=WAL` et un `timeout` sur SQLite dans `src/DB.py` pour éviter les erreurs `database is locked`
+- [ ] Corriger `src/BookFinderGallica.py` : caster `startIndex`, `itemsPerPage`, `totalResults` en `int` et remplacer `777` par `0o777` dans `os.makedirs`
+
+## Améliorations UX
+
+- [ ] Ajouter un retour sonore immédiat (bip `.wav` via `aplay` ou annonce courte) à chaque appui bouton
+- [ ] Mapper les boutons inutilisés (`L1`/`R1` ou `X`/`Y`) pour reculer / avancer de quelques phrases
+- [ ] Améliorer le découpage des phrases dans `src/BookReader.py` (gérer `.`, `!`, `?`, `...`, abréviations comme `M.` et dialogues)
+
+## Raspberry Pi (ARM 32/64, voix & fiabilité)
+
+- [ ] Évaluer **Piper TTS** hors-ligne pour une voix française plus naturelle (`fr_FR-siwis-medium`, etc.)
+  - [ ] En ARM64 (`aarch64`) : installation via `pip` (`piper-tts` / `onnxruntime`)
+  - [ ] En ARM32 (`armv7l`) : utiliser le binaire C++ précompilé de `piper` en sous-processus (`piper | aplay`) pour éviter les soucis de wheels Python
+- [ ] Explorer l'ajout de vrais livres audio lus par des humains (LibriVox, LitteratureAudio, Audiocité) lus via `mpv` / `mpg123` (quasi 0 % CPU sur ARM32 & ARM64)
+- [ ] Limiter l'usure de la carte SD : ne committer le marque-page que toutes les N phrases et gérer la rotation des logs (`journald` ou `logrotate` à la place de `log/start.log` et `log/8BitDo.log` illimités)
+- [ ] Ajouter une règle `udev` pour fixer un nom de périphérique stable (ex. `/dev/input/8bitdo`) au lieu de `/dev/input/js0`
+- [ ] À moyen terme : remplacer `read-8BitDo-usb-input.sh` + appels CLI + `sudo kill` par un seul daemon Python (`evdev`) pour une réactivité instantanée et sans `sudo`

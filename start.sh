@@ -1,12 +1,12 @@
 #!/bin/bash
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR" || exit 1
+
+mkdir -p log
+
 # shellcheck source=/dev/null
-source venv/bin/activate
+source .venv/bin/activate
 
-pip install -r requirements.txt
-python -m build
-#pip install -e
-pip install dist/audiobook_for_grandma-0.21.tar.gz
-
-./read-8BitDo-usb-input.sh >> log/8BitDo.log;
+./read-8BitDo-usb-input.sh >> log/8BitDo.log
 echo "App has been launched"

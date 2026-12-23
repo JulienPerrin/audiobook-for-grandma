@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audiobook-for-grandma"
+version = "0.21"
+description = "A Raspberry Pi project for my blind grandmother, so that she can have an easy access to audiobooks online."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Julien Perrin", email = "julien.perrin25@gmail.com" }]
+requires-python = ">=3.10"
+dependencies = [
+    "PyYAML",
+    "requests",
+    "internetarchive",
+    "pyttsx3",
+    "chardet",
+    "EbookLib",
+    "beautifulsoup4",
+]
+
+[project.scripts]
+audiobook-for-grandma = "main:main"
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[tool.setuptools]
+py-modules = ["main"]
+packages = ["src", "src.model"]
+
+[tool.setuptools.package-data]
+src = ["config.yaml", "sql/*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

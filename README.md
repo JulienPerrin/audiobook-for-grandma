@@ -2,7 +2,6 @@
 
 This is a Raspberry Pi project for my blind grandmother, so that she can have an easy access to audiobooks online.
 
-# Dev
 
 ## Installation
 
@@ -24,9 +23,16 @@ cd audiobook-for-grandma
 #works if your language is french
 #only tested in french, the download book solution would need some work in english
 audiobook-for-grandma --offline --language fr
+sudo reboot
+```
+Once rebooted, check if afg.service is up : 
+
+```bash
+systemctl status afg.service
 ```
 
-# Use
+
+## Use
 
 On the server has rebooted, you can connect the controller and type : 
   * B to start reading a book

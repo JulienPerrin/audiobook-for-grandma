@@ -3,6 +3,8 @@ out/mp3/*
 out/txt/*
 !out/txt/.gitkeep
 venv
+.venv
+.pytest_cache/
 build/
 dist/
 audiobook_for_grandma.egg-info/
