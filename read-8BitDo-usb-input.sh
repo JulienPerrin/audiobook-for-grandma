@@ -3,12 +3,19 @@
 # shellcheck disable=SC1091
 source ./config.sh
 
+play_sound () {
+    if [ -f "sounds/$1.wav" ]; then
+        aplay -q "sounds/$1.wav" &
+    fi
+}
+
 stop_reader ()  {
     pgrep audiobook | sudo xargs kill 2> /dev/null
     pgrep mbrola | sudo xargs kill 2> /dev/null
     pgrep aplay | sudo xargs kill 2> /dev/null
     echo "reader stopped reading"
     audiobook-for-grandma --stop 
+    play_sound stop
 }
 
 button_A ()  {
@@ -17,6 +24,7 @@ button_A ()  {
 }
 
 button_B ()  {
+    play_sound start
     echo "B: audiobook-for-grandma --start --language $LANGUAGE --rate $RATE --volume $VOLUME --voice $VOICE >> log/start.log &"
     audiobook-for-grandma --start --language fr --rate "$RATE" --volume "$VOLUME" --voice "$VOICE" >> log/start.log &
     echo "starting"
@@ -48,24 +56,28 @@ button_R2 ()  {
 
 button_LEFT ()  {
     echo LEFT
+    play_sound down
     audiobook-for-grandma --slower
     echo "OK"
 }
 
 button_RIGHT ()  {
     echo RIGHT
+    play_sound up
     audiobook-for-grandma --faster
     echo "OK"
 }
 
 button_DOWN ()  {
     echo DOWN
+    play_sound down
     audiobook-for-grandma --lower
     echo "OK"
 }
 
 button_UP ()  {
     echo UP
+    play_sound up
     audiobook-for-grandma --higher
     echo "OK"
 }
@@ -76,6 +88,7 @@ button_START ()  {
 
 button_SELECT ()  {
     echo SELECT
+    play_sound skip
     audiobook-for-grandma --skip 
     echo "OK"
 }
