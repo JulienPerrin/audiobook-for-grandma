@@ -66,7 +66,7 @@
 
 ## Améliorations UX
 
-- [ ] Ajouter un retour sonore immédiat (bip `.wav` via `aplay` ou annonce courte) à chaque appui bouton
+- [x] Ajouter un retour sonore immédiat (bip `.wav` via `aplay` ou annonce courte) à chaque appui bouton
 - [ ] Mapper les boutons inutilisés (`L1`/`R1` ou `X`/`Y`) pour reculer / avancer de quelques phrases
 - [ ] Améliorer le découpage des phrases dans `src/BookReader.py` (gérer `.`, `!`, `?`, `...`, abréviations comme `M.` et dialogues)
 
@@ -77,5 +77,5 @@
   - [ ] En ARM32 (`armv7l`) : utiliser le binaire C++ précompilé de `piper` en sous-processus (`piper | aplay`) pour éviter les soucis de wheels Python
 - [ ] Explorer l'ajout de vrais livres audio lus par des humains (LibriVox, LitteratureAudio, Audiocité) lus via `mpv` / `mpg123` (quasi 0 % CPU sur ARM32 & ARM64)
 - [ ] Limiter l'usure de la carte SD : ne committer le marque-page que toutes les N phrases et gérer la rotation des logs (`journald` ou `logrotate` à la place de `log/start.log` et `log/8BitDo.log` illimités)
-- [ ] Ajouter une règle `udev` pour fixer un nom de périphérique stable (ex. `/dev/input/8bitdo`) au lieu de `/dev/input/js0`
+- [x] Ajouter une règle `udev` pour fixer un nom de périphérique stable (ex. `/dev/input/afg-controller`) au lieu de `/dev/input/js0`
 - [ ] À moyen terme : remplacer `read-8BitDo-usb-input.sh` + appels CLI + `sudo kill` par un seul daemon Python (`evdev`) pour une réactivité instantanée et sans `sudo`

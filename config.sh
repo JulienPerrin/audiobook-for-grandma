@@ -1,7 +1,6 @@
-# the location of the file in which the controller event are stored
-# cd into /dev/input folder, and connect and disconnect the 8BitDo, see which new file appear
-# usually /dev/input/js0 should work
-USB_8BITDO_FILE=/dev/input/js0 
+# stable symlink created by 99-afg-controller.rules for any USB/Bluetooth gamepad
+# (fallback if udev rule is not installed: /dev/input/js0)
+USB_8BITDO_FILE=/dev/input/afg-controller
 
 # default volume between 0 and 1
 VOLUME=0.5

@@ -1,0 +1,2 @@
+# Create a stable symlink /dev/input/afg-controller for any connected USB or Bluetooth gamepad
+SUBSYSTEM=="input", KERNEL=="js[0-9]*", ENV{ID_INPUT_JOYSTICK}=="1", SYMLINK+="input/afg-controller"
